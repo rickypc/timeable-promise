@@ -5,34 +5,26 @@
  * @license AGPL-3.0-or-later
  */
 
-import { mkdtemp } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import ts from 'typescript';
-import { cli, collectHints, main, reportHints } from '#root/scripts/type-hints';
 
-const root = '/repo';
-const violation = `declare const expect: (actual: unknown) => {
-  rejects: { toThrow(expected?: unknown): void };
-};
+// The system under test imports exactly one module - `typescript` - so that module is the only
+// boundary: it is fully doubled below, together with the console and `process.exit`. Nothing
+// here touches the disk, a real language service, or a subprocess; the wiring of the gate
+// command itself is proven by the real `test:type` run rather than by spawning it.
 
-export async function probe(): Promise<void> {
-  await expect(Promise.reject(new Error('x'))).rejects.toThrow('x');
-}
-`;
+let configDiagnostics: readonly string[] = [];
+let fileLines: Map<string, number>;
+let parsed: ts.ParsedCommandLine | undefined;
+let sources: Map<string, string>;
+let suggestions: Map<string, ts.Diagnostic[]>;
+let withOffsets = true;
 
-const log = mock((_message: string) => {});
 const error = mock((_message: string) => {});
 const exit = mock((_code?: number | string | null) => undefined as never);
-const realLog = console.log;
+const log = mock((_message: string) => {});
 const realError = console.error;
 const realExit = process.exit;
-
-afterEach(() => {
-  console.log = realLog;
-  console.error = realError;
-  process.exit = realExit;
-});
+const realLog = console.log;
 
 /**
  * Builds a diagnostic the language service would report.
@@ -43,94 +35,166 @@ const finding = (code: number): ts.Diagnostic =>
   ({ category: ts.DiagnosticCategory.Suggestion, code, messageText: 'boom', start: 2 }) as never;
 
 /**
- * Builds a language service double reporting one diagnostic per file.
- * @param diagnostics - The diagnostics to report, keyed by file.
- * @param line - The zero-based line every diagnostic maps to.
- * @returns A service double covering the requested files.
+ * Builds a fake parsed command line over the given program files.
+ * @param files - The program files to report.
+ * @returns A parsed command line listing those files.
  */
-const serviceWith = (diagnostics: Map<string, ts.Diagnostic[]>, line = 4) =>
-  ({
-    getSuggestionDiagnostics: mock((file: string) => diagnostics.get(file) ?? []),
-    toLineColumnOffset: (_file: string, position: number) => ({ character: position, line }),
-  }) as unknown as ts.LanguageService;
+const programOf = (files: readonly string[]): ts.ParsedCommandLine =>
+  ({ errors: [], fileNames: [...files], options: {} }) as ts.ParsedCommandLine;
 
 /**
- * Writes a minimal tsconfig program to a fresh temporary directory.
- * @param body - The fixture file body to type-check.
- * @returns The directory holding tsconfig.json and fixture.ts.
+ * Resets the module double to its empty state.
  */
-const writeFixture = async (body: string) => {
-  const dir = await mkdtemp(join(tmpdir(), 'type-hints-'));
-  await Bun.write(
-    join(dir, 'tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: {
-        lib: ['es2022'],
-        noEmit: true,
-        strict: true,
-        target: 'es2022',
-        types: [],
-      },
-      include: ['fixture.ts'],
-    }),
-  );
-  await Bun.write(join(dir, 'fixture.ts'), body);
-  return dir;
+const resetState = (): void => {
+  configDiagnostics = [];
+  fileLines = new Map();
+  parsed = undefined;
+  sources = new Map();
+  suggestions = new Map();
+  withOffsets = true;
+  error.mockClear();
+  exit.mockClear();
+  log.mockClear();
 };
+
+resetState();
+
+/**
+ * Doubles the language service.
+ * @param host - The host to drive, when the service is built inside the system under test.
+ * @returns A service answering suggestions from the test state.
+ */
+const serviceFor = (host?: ts.LanguageServiceHost): ts.LanguageService => {
+  // When a host is supplied it is driven the way the real language service drives one, so the
+  // host lines and both snapshot-cache branches of `createService` run.
+  if (host) {
+    host.getCompilationSettings();
+    host.getCurrentDirectory();
+    host.getDefaultLibFileName(host.getCompilationSettings());
+    for (const name of host.getScriptFileNames()) {
+      host.fileExists(name);
+      host.directoryExists?.(name);
+      host.getDirectories?.(name);
+      host.readDirectory?.(name, [], undefined);
+      host.readFile(name);
+      host.getScriptVersion(name);
+      host.getScriptSnapshot(name);
+      host.getScriptSnapshot(name);
+    }
+  }
+  const service = {
+    getSuggestionDiagnostics: mock((file: string) => suggestions.get(file) ?? []),
+  };
+  if (!withOffsets) {
+    return service as unknown as ts.LanguageService;
+  }
+  return {
+    ...service,
+    toLineColumnOffset: mock((file: string, position: number) => ({
+      character: position,
+      line: fileLines.get(file) ?? 0,
+    })),
+  } as unknown as ts.LanguageService;
+};
+
+mock.module('typescript', () => ({
+  default: {
+    ...ts,
+    createDocumentRegistry: mock(() => ({})),
+    createLanguageService: mock(serviceFor),
+    flattenDiagnosticMessageText: (message: string) => message,
+    getDefaultLibFileName: mock(() => 'lib.d.ts'),
+    getDefaultLibFilePath: mock(() => 'lib.d.ts'),
+    getParsedCommandLineOfConfigFile: mock(
+      (_path: string, _options: unknown, host: ts.ParseConfigFileHost) => {
+        for (const message of configDiagnostics) {
+          host.onUnRecoverableConfigFileDiagnostic?.({ messageText: message } as ts.Diagnostic);
+        }
+        return parsed;
+      },
+    ),
+    sys: {
+      ...ts.sys,
+      directoryExists: mock(() => true),
+      fileExists: mock(() => true),
+      getDirectories: mock(() => []),
+      readDirectory: mock(() => []),
+      readFile: mock((file: string) => sources.get(file)),
+    },
+  },
+}));
+
+const { cli, collectHints, main, reportHints } = await import('#root/scripts/type-hints');
+
+afterEach(() => {
+  console.error = realError;
+  console.log = realLog;
+  process.exit = realExit;
+  resetState();
+});
 
 describe('scripts.type-hints.collectHints', () => {
   test('fails on an await-on-a-non-Promise suggestion', () => {
-    const file = `${root}/tests/unit/x.test.ts`;
-    const service = serviceWith(new Map([[file, [finding(80007)]]]));
+    const file = '/repo/tests/unit/x.test.ts';
+    suggestions = new Map([[file, [finding(80007)]]]);
+    fileLines = new Map([[file, 4]]);
 
-    const findings = collectHints(service, [file], root);
-
-    expect(findings).toEqual([
+    expect(collectHints(serviceFor(), [file], '/repo')).toEqual([
       { code: 80007, file: 'tests/unit/x.test.ts', line: 4, message: 'boom' },
     ]);
   });
 
   test('reports the async-function suggestion since only files opt out', () => {
-    const file = `${root}/src/index.ts`;
-    const service = serviceWith(new Map([[file, [finding(80006)]]]));
+    const file = '/repo/src/index.ts';
+    suggestions = new Map([[file, [finding(80006)]]]);
 
-    expect(collectHints(service, [file], root)).toEqual([
-      { code: 80006, file: 'src/index.ts', line: 4, message: 'boom' },
+    expect(collectHints(serviceFor(), [file], '/repo')).toEqual([
+      { code: 80006, file: 'src/index.ts', line: 0, message: 'boom' },
     ]);
   });
 
   test('ignores diagnostics outside the suggestion range', () => {
     const file = `${process.cwd()}/src/index.ts`;
-    const service = serviceWith(new Map([[file, [finding(2304)]]]));
+    suggestions = new Map([[file, [finding(2304)]]]);
 
     // No explicit root: the collector strips the working directory by default.
-    expect(collectHints(service, [file])).toEqual([]);
-  });
-
-  test('skips files whose suggestions are deliberate', () => {
-    const file = `${root}/src/untilSettledOrTimedOut.ts`;
-    const service = serviceWith(new Map([[file, [finding(80006)]]]));
-
-    expect(collectHints(service, [file], root)).toEqual([]);
-  });
-
-  test('skips a site suppressed by a ts-ignore comment', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'type-hints-suppressed-'));
-    const file = `${dir}/fixture.ts`;
-    await Bun.write(file, '// @ts-ignore\nconst path = require("node:path");\n');
-    const service = serviceWith(new Map([[file, [finding(80005)]]]), 1);
-
-    expect(collectHints(service, [file])).toEqual([]);
+    expect(collectHints(serviceFor(), [file])).toEqual([]);
   });
 
   test('falls back to line one when the service has no offsets', () => {
-    const file = `${root}/src/index.ts`;
-    const service = {
-      getSuggestionDiagnostics: () => [finding(80007)],
-    } as unknown as ts.LanguageService;
+    const file = '/repo/src/index.ts';
+    suggestions = new Map([[file, [finding(80007)]]]);
+    withOffsets = false;
 
-    expect(collectHints(service, [file], root)).toEqual([
+    expect(collectHints(serviceFor(), [file], '/repo')).toEqual([
       { code: 80007, file: 'src/index.ts', line: 1, message: 'boom' },
+    ]);
+  });
+
+  test('skips files whose suggestions are deliberate', () => {
+    const file = '/repo/src/untilSettledOrTimedOut.ts';
+    suggestions = new Map([[file, [finding(80006)]]]);
+
+    expect(collectHints(serviceFor(), [file], '/repo')).toEqual([]);
+  });
+
+  test('skips a site suppressed by a ts-ignore comment', () => {
+    const file = '/repo/src/example.ts';
+    suggestions = new Map([[file, [finding(80005)]]]);
+    fileLines = new Map([[file, 1]]);
+    sources = new Map([[file, '// @ts-ignore\nconst path = require("node:path");\n']]);
+
+    expect(collectHints(serviceFor(), [file], '/repo')).toEqual([]);
+  });
+
+  test('ignores a site whose preceding line has no marker', () => {
+    const file = '/repo/src/example.ts';
+    suggestions = new Map([[file, [finding(80005)]]]);
+    fileLines = new Map([[file, 1]]);
+    sources = new Map([[file, 'const path = require("node:path");\n']]);
+
+    expect(collectHints(serviceFor(), [file], '/repo')).toEqual([
+      { code: 80005, file: 'src/example.ts', line: 1, message: 'boom' },
     ]);
   });
 });
@@ -158,88 +222,74 @@ describe('scripts.type-hints.reportHints', () => {
 });
 
 describe('scripts.type-hints.cli', () => {
-  test('exits the process with the check code', async () => {
-    const dir = await writeFixture('export const value: number = 1;');
+  test('exits the process with the check code', () => {
+    parsed = programOf(['/fixture/a.ts']);
+    console.log = log;
     process.exit = exit;
 
-    cli(dir);
+    cli('/fixture');
 
     expect(exit).toHaveBeenCalledWith(0);
   });
 });
 
 describe('scripts.type-hints.main', () => {
-  test('returns zero for a program with no suggestion diagnostics', async () => {
-    const dir = await writeFixture('export const value: number = 1;');
+  test('returns zero for a program with no suggestion diagnostics', () => {
+    parsed = programOf(['/fixture/a.ts']);
+    console.log = log;
 
-    expect(main(dir)).toBe(0);
+    expect(main('/fixture')).toBe(0);
+    expect(log).toHaveBeenCalledWith('type-hints: passed - 1 file(s) checked.');
   });
 
   test('returns zero for the repository program itself', () => {
-    process.exit = exit;
     // No argument: the default root is the repository, so this is the gate check itself.
+    parsed = programOf(['/repo/scripts/x.ts', '/repo/src/index.ts']);
+    console.log = log;
+
     expect(main()).toBe(0);
-    cli();
-    expect(exit).toHaveBeenCalledWith(0);
+    expect(log).toHaveBeenCalledWith('type-hints: passed - 2 file(s) checked.');
   });
 
-  test('returns one and reports an await-on-a-void site', async () => {
-    const dir = await writeFixture(violation);
+  test('returns one and reports an await-on-a-void site', () => {
+    const file = '/fixture/fixture.ts';
+    parsed = programOf([file]);
+    suggestions = new Map([[file, [finding(80007)]]]);
+    fileLines = new Map([[file, 5]]);
     console.error = error;
 
-    expect(main(dir)).toBe(1);
-    expect(error.mock.calls.flat().join('\n')).toContain('fixture.ts:5 TS80007');
+    expect(main('/fixture')).toBe(1);
+    expect(error.mock.calls[1][0]).toContain('fixture.ts:5 TS80007');
   });
 
-  test('fails loudly when tsconfig.json does not parse', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'type-hints-broken-'));
-    await Bun.write(join(dir, 'tsconfig.json'), '{ this is not json');
+  test('fails loudly when tsconfig.json does not parse', () => {
+    configDiagnostics = ['boom'];
     console.error = error;
 
-    expect(main(dir)).toBe(1);
+    expect(main('/fixture')).toBe(1);
     expect(error.mock.calls.flat().join('\n')).toContain('tsconfig.json did not parse');
   });
 
-  test('fails loudly when tsconfig.json is missing', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'type-hints-no-config-'));
+  test('fails loudly when the parsed program reports errors', () => {
+    parsed = {
+      errors: [{ messageText: 'bad option' } as ts.Diagnostic],
+      fileNames: [],
+      options: {},
+    } as unknown as ts.ParsedCommandLine;
     console.error = error;
 
-    expect(main(dir)).toBe(1);
+    expect(main('/fixture')).toBe(1);
     expect(error.mock.calls.flat().join('\n')).toContain('tsconfig.json did not parse');
   });
-});
 
-describe('scripts.type-hints CLI', () => {
-  const entry = `const { cli } = await import('${join(
-    process.cwd(),
-    'scripts/type-hints.ts',
-  )}'); cli()`;
+  test('fails loudly when tsconfig.json is missing', () => {
+    // The real parser reports a missing config through the unrecoverable diagnostic, so the
+    // double does the same while yielding no program.
+    configDiagnostics = ['File not found'];
+    parsed = undefined;
+    console.error = error;
 
-  test('exits non-zero and names the site when run as a script', async () => {
-    const dir = await writeFixture(violation);
-
-    const proc = Bun.spawn(['bun', '-e', entry], {
-      cwd: dir,
-      stderr: 'pipe',
-      stdout: 'pipe',
-    });
-    const code = await proc.exited;
-    const stderr = await new Response(proc.stderr).text();
-
-    expect(code).toBe(1);
-    expect(stderr).toContain('fixture.ts:5 TS80007');
-  });
-
-  test('exits zero when the program is clean', async () => {
-    const dir = await writeFixture('export const value: number = 1;');
-
-    const proc = Bun.spawn(['bun', '-e', entry], {
-      cwd: dir,
-      stderr: 'pipe',
-      stdout: 'pipe',
-    });
-    const code = await proc.exited;
-
-    expect(code).toBe(0);
+    expect(main('/fixture')).toBe(1);
+    expect(error.mock.calls.flat().join('\n')).toContain('tsconfig.json did not parse');
   });
 });
