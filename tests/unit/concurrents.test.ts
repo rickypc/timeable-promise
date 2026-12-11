@@ -9,7 +9,7 @@ import concurrents from '#root/src/concurrents';
 
 /**
  * Registers the unit test suite for the `concurrents` function.
- * @param {typeof concurrents} fn - The concurrents implementation being tested.
+ * @param fn - The concurrents implementation being tested.
  */
 export default function testConcurrents(fn: typeof concurrents) {
   describe('concurrents', () => {

@@ -10,7 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `chunk` function.
- * @param {typeof chunk} fn - The chunk implementation being tested.
+ * @param fn - The chunk implementation being tested.
  */
 export default function testChunk(fn: typeof chunk) {
   describe('chunk', () => {

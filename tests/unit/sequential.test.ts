@@ -9,7 +9,7 @@ import sequential from '#root/src/sequential';
 
 /**
  * Registers the unit test suite for the `sequential` function.
- * @param {typeof sequential} fn - The sequential implementation being tested.
+ * @param fn - The sequential implementation being tested.
  */
 export default function testSequential(fn: typeof sequential) {
   describe('sequential', () => {

@@ -10,7 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `append` function.
- * @param {typeof append} fn - The append implementation being tested.
+ * @param fn - The append implementation being tested.
  */
 export default function testAppend(fn: typeof append) {
   describe('append', () => {

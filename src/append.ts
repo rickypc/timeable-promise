@@ -13,9 +13,9 @@
  * const appended = append<number>([1, 2], [3, 4]);
  * console.log(appended); // [1, 2, 3, 4]
  * ```
- * @param {T[]} accumulator - The accumulator array.
- * @param {T[]} array - The array items that will be appended.
- * @returns {T[]} The appended accumulator array.
+ * @param accumulator - The accumulator array.
+ * @param array - The array items that will be appended.
+ * @returns The appended accumulator array.
  * @template T - The element type of the array.
  */
 export default function append<T>(accumulator: T[], array: T[]): T[] {

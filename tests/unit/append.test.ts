@@ -9,7 +9,7 @@ import append from '#root/src/append';
 
 /**
  * Registers the unit test suite for the `append` function.
- * @param {typeof append} fn - The append implementation being tested.
+ * @param fn - The append implementation being tested.
  */
 export default function testAppend(fn: typeof append) {
   describe('append', () => {

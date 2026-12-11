@@ -7,6 +7,10 @@
 
 import run from '#root/tests/resilient/runner';
 
+// The example is a RunKit CommonJS endpoint, so it loads through require; the suggestion to convert
+// it to an import is suppressed.
+// biome-ignore lint/suspicious/noTsIgnore: -
+// @ts-ignore
 const example = require('#root/src/example');
 
 describe('example.ts', () => {

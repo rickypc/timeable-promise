@@ -10,7 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `outcome` function.
- * @param {typeof outcome} fn - The outcome implementation being tested.
+ * @param fn - The outcome implementation being tested.
  */
 export default function testOutcome(fn: typeof outcome) {
   describe('outcome', () => {

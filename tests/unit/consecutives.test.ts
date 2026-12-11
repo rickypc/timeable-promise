@@ -9,7 +9,7 @@ import consecutives from '#root/src/consecutives';
 
 /**
  * Registers the unit test suite for the `consecutives` function.
- * @param {typeof consecutives} fn - The consecutives implementation being tested.
+ * @param fn - The consecutives implementation being tested.
  */
 export default function testConsecutives(fn: typeof consecutives) {
   describe('consecutives', () => {

@@ -9,8 +9,7 @@ import untilSettledOrTimedOut from '#root/src/untilSettledOrTimedOut';
 
 /**
  * Registers the unit test suite for the `untilSettledOrTimedOut` function.
- * @param {typeof untilSettledOrTimedOut} fn - The untilSettledOrTimedOut implementation being
- *   tested.
+ * @param fn - The untilSettledOrTimedOut implementation being tested.
  */
 export default function testUntilSettledOrTimedOut(fn: typeof untilSettledOrTimedOut) {
   describe('untilSettledOrTimedOut', () => {

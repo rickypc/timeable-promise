@@ -19,9 +19,8 @@ export type TimeoutExecutor<T> = (
 ) => void;
 
 /**
- * Provides timeout support for a Promise. The executor runs until either
- * it settles or the timeout expires, in which case the timeoutExecutor
- * is invoked.
+ * Provides timeout support for a Promise. The executor runs until either it settles or the timeout
+ * expires, in which case the timeoutExecutor is invoked.
  * @example
  * _Executor with timeout fallback:_
  * ```ts
@@ -50,13 +49,10 @@ export type TimeoutExecutor<T> = (
  *   .catch(ex => console.log('nay :(', ex));
  * console.log(`resolved with ${response}, yay!`);
  * ```
- * @param {PromiseExecutor<T>} promiseExecutor - Executor function,
- *   receives resolve, reject, and a `pending` function.
- * @param {TimeoutExecutor<T>} timeoutExecutor - Function invoked if timeout
- *   occurs, receives resolve and reject.
- * @param {number} timeout - Timeout in milliseconds.
- * @returns {Promise<T>} A promise resolving or rejecting with the executor
- *   or timeoutExecutor result.
+ * @param promiseExecutor - Executor function, receives resolve, reject, and a `pending` function.
+ * @param timeoutExecutor - Function invoked if timeout occurs, receives resolve and reject.
+ * @param timeout - Timeout in milliseconds.
+ * @returns A promise resolving or rejecting with the executor or timeoutExecutor result.
  * @template T - The type of the resolved return value.
  */
 export default function untilSettledOrTimedOut<T>(

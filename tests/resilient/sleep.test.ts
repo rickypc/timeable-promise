@@ -10,7 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `sleep` function.
- * @param {typeof sleep} fn - The sleep implementation being tested.
+ * @param fn - The sleep implementation being tested.
  */
 export default function testSleep(fn: typeof sleep) {
   describe('sleep', () => {

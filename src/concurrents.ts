@@ -11,11 +11,10 @@ import type { ItemExecutor, Settled } from './outcome';
 import toNumber from './toNumber';
 
 /**
- * Runs the executor concurrently across multiple groups of an array.
- * Internally calls `concurrent` for each group, then appends the results
- * together. While the output format looks similar to `concurrent`,
- * the orchestration differs: `concurrents` manages multiple concurrent runs,
- * whereas `concurrent` handles a single run.
+ * Runs the executor concurrently across multiple groups of an array. Internally calls `concurrent`
+ * for each group, then appends the results together. While the output format looks similar to
+ * `concurrent`, the orchestration differs: `concurrents` manages multiple concurrent runs, whereas
+ * `concurrent` handles a single run.
  * @example
  * _With concurrency (groups of size 2):_
  * ```ts
@@ -42,13 +41,10 @@ import toNumber from './toNumber';
  * //   { status: 'fulfilled', value: 6 }
  * // ]
  * ```
- * @param {T[]} array - The array groups to be processed by executor.
- * @param {ItemExecutor<T, U>} executor - Executor function applied to each
- *   group.
- * @param {number} concurrency - The maximum concurrent group size
- *   (default = 0).
- * @returns {Promise<Settled<U>[]>} A promise resolving to an array of
- *   settled results.
+ * @param array - The array groups to be processed by executor.
+ * @param executor - Executor function applied to each group.
+ * @param concurrency - The maximum concurrent group size (default = 0).
+ * @returns A promise resolving to an array of settled results.
  * @template T - The item type of the array.
  * @template U - The result type returned by the executor.
  */

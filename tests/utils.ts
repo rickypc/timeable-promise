@@ -6,8 +6,7 @@
  */
 
 /**
- * Converts a high-resolution time tuple from `process.hrtime()` into
- * milliseconds.
+ * Converts a high-resolution time tuple from `process.hrtime()` into milliseconds.
  * @example
  * _Convert to ms:_
  * ```ts
@@ -16,9 +15,8 @@
  * const elapsedMs = hrtimeToMs(process.hrtime(start));
  * console.log(`Elapsed: ${elapsedMs}ms`);
  * ```
- * @param {[number, number]} hrtime - A tuple `[seconds, nanoseconds]`
- *   returned by `process.hrtime()`.
- * @returns {number} The total elapsed time in milliseconds.
+ * @param hrtime - A tuple `[seconds, nanoseconds]` returned by `process.hrtime()`.
+ * @returns The total elapsed time in milliseconds.
  */
 export function hrtimeToMs(hrtime: [number, number]): number {
   return (hrtime[0] * 1000000000 + hrtime[1]) / 1000000;

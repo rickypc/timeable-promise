@@ -9,7 +9,7 @@ import concurrent from '#root/src/concurrent';
 
 /**
  * Registers the unit test suite for the `concurrent` function.
- * @param {typeof concurrent} fn - The concurrent implementation being tested.
+ * @param fn - The concurrent implementation being tested.
  */
 export default function testConcurrent(fn: typeof concurrent) {
   describe('concurrent', () => {

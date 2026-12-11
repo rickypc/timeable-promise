@@ -28,10 +28,9 @@ export type Settled<T> = PromiseSettledResult<T>;
  * const err = await outcome(() => { throw new Error('fail'); });
  * console.log(err); // { reason: Error('fail'), status: 'rejected' }
  * ```
- * @param {ItemExecutor<T, U>} executor - Function to execute.
- * @param {Parameters<ItemExecutor<T, U>>} args - Arguments passed to
- *   the executor.
- * @returns {Promise<Settled<U>>} A settled outcome object.
+ * @param executor - Function to execute.
+ * @param args - Arguments passed to the executor.
+ * @returns A settled outcome object.
  * @template T - The item type of the array.
  * @template U - The result type returned by the executor.
  */

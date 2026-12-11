@@ -10,7 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `poll` function.
- * @param {typeof poll} fn - The poll implementation being tested.
+ * @param fn - The poll implementation being tested.
  */
 export default function testPoll(fn: typeof poll) {
   describe('poll', () => {

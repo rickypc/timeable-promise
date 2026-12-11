@@ -10,7 +10,7 @@ import { hrtimeToMs } from '#root/tests/utils';
 
 /**
  * Registers the unit test suite for the `sleep` function.
- * @param {typeof sleep} fn - The sleep implementation being tested.
+ * @param fn - The sleep implementation being tested.
  */
 export default function testSleep(fn: typeof sleep) {
   describe('sleep', () => {

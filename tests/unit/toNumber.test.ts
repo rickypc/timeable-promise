@@ -9,7 +9,7 @@ import toNumber from '#root/src/toNumber';
 
 /**
  * Registers the unit test suite for the `toNumber` function.
- * @param {typeof toNumber} fn - The toNumber implementation being tested.
+ * @param fn - The toNumber implementation being tested.
  */
 export default function testToNumber(fn: typeof toNumber) {
   describe('toNumber', () => {

@@ -18,6 +18,10 @@ const {
   toNumber,
   untilSettledOrTimedOut,
   waitFor,
+  // RunKit executes this file as a CommonJS endpoint (build.ts sets runkitExampleFilename and
+  // transpiles it with removeTypes), so the require stays and the suggestion is suppressed.
+  // biome-ignore lint/suspicious/noTsIgnore: deliberate RunKit CommonJS require, not a hidden error.
+  // @ts-ignore
 } = require('timeable-promise');
 
 module.exports = async (): Promise<string> => {
@@ -77,7 +81,7 @@ module.exports = async (): Promise<string> => {
 
   const timedOut = await untilSettledOrTimedOut(
     async (_resolve: (_: boolean) => void, _reject: unknown, _pending: () => boolean) => {
-      // Test-only delay to simulate long processing; real-world may not await.
+      // Test-only delay to simulate long processing.
       await sleep(3);
     },
     (_resolve: unknown, reject: (_: Error) => void) => reject(new Error('timeout')),

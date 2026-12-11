@@ -12,10 +12,9 @@ import type { ItemExecutor, Settled } from './outcome';
 import toNumber from './toNumber';
 
 /**
- * Provides sequential execution of an executor across array items.
- * If a concurrency value is provided, items are grouped into chunks of that size
- * and processed sequentially via `consecutives`. Otherwise, the entire array is
- * processed sequentially via `consecutive`.
+ * Provides sequential execution of an executor across array items. If a concurrency value is
+ * provided, items are grouped into chunks of that size and processed sequentially via
+ * `consecutives`. Otherwise, the entire array is processed sequentially via `consecutive`.
  * @example
  * _With concurrency (groups of size 2):_
  * ```ts
@@ -42,12 +41,10 @@ import toNumber from './toNumber';
  * //   { status: 'fulfilled', value: 6 }
  * // ]
  * ```
- * @param {T[]} array - The array that is being processed sequentially.
- * @param {ItemExecutor<T, U>} executor - Executor function applied to each
- *   item or group.
- * @param {number} concurrency - The maximum group size (default = 0).
- * @returns {Promise<Settled<U>[]>} A promise resolving to an array of
- *   settled results.
+ * @param array - The array that is being processed sequentially.
+ * @param executor - Executor function applied to each item or group.
+ * @param concurrency - The maximum group size (default = 0).
+ * @returns A promise resolving to an array of settled results.
  * @template T - The item type of the array.
  * @template U - The result type returned by the executor.
  */

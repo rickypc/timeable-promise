@@ -6,18 +6,16 @@
  */
 
 /**
- * Splits an array into chunks of a given size.
- * The final chunk will contain the remaining elements.
+ * Splits an array into chunks of a given size. The final chunk will contain the remaining elements.
  * @example
  * _Chunk into pairs:_
  * ```ts
  * const chunked = chunk<number>([1, 2, 3, 4, 5], 2);
  * console.log(chunked); // [[1, 2], [3, 4], [5]]
  * ```
- * @param {T[]} array - The original array.
- * @param {number} size - The chunk size (default = 0).
- * @returns {U} A new array containing chunked subarrays,
- *   or the original array if size is 0.
+ * @param array - The original array.
+ * @param size - The chunk size (default = 0).
+ * @returns A new array containing chunked subarrays, or the original array if size is 0.
  * @template T - The item type of the array.
  * @template U - The result type, which can be either:
  * - `T[]` when no chunking is applied (size is 0 or omitted).

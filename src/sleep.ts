@@ -14,8 +14,8 @@
  * await sleep(1000);
  * console.timeEnd('sleep');
  * ```
- * @param {number} timeout - Timeout in milliseconds.
- * @returns {Promise<void>} A promise that resolves after the given timeout.
+ * @param timeout - Timeout in milliseconds.
+ * @returns A promise that resolves after the given timeout.
  */
 export default function sleep(timeout: number): Promise<void> {
   return new Promise((resolve) => {

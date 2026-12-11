@@ -10,8 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `untilSettledOrTimedOut` function.
- * @param {typeof untilSettledOrTimedOut} fn - The untilSettledOrTimedOut implementation being
- *   tested.
+ * @param fn - The untilSettledOrTimedOut implementation being tested.
  */
 export default function testUntilSettledOrTimedOut(fn: typeof untilSettledOrTimedOut) {
   describe('untilSettledOrTimedOut', () => {

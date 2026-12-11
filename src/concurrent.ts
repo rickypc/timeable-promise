@@ -9,11 +9,10 @@ import chunk from './chunk';
 import type { ItemExecutor, Settled } from './outcome';
 
 /**
- * Runs the executor concurrently across items in a single array.
- * If a concurrency value is provided, items are grouped into chunks of
- * that size and each chunk is processed in parallel. The output is always
- * a settled results array, but the input shape differs: either individual
- * items or grouped chunks.
+ * Runs the executor concurrently across items in a single array. If a concurrency value is
+ * provided, items are grouped into chunks of that size and each chunk is processed in parallel. The
+ * output is always a settled results array, but the input shape differs: either individual items or
+ * grouped chunks.
  * @example
  * _With concurrency (groups of size 2):_
  * ```ts
@@ -40,12 +39,10 @@ import type { ItemExecutor, Settled } from './outcome';
  * //   { status: 'fulfilled', value: 6 }
  * // ]
  * ```
- * @param {T[]} array - The array items to be processed by executor.
- * @param {ItemExecutor<T, U>} executor - Executor function applied to each chunk.
- * @param {number} concurrency - The maximum concurrent execution size
- *   (default = 0).
- * @returns {Promise<Settled<U>[]>} A promise resolving to an array of
- *   settled results.
+ * @param array - The array items to be processed by executor.
+ * @param executor - Executor function applied to each chunk.
+ * @param concurrency - The maximum concurrent execution size (default = 0).
+ * @returns A promise resolving to an array of settled results.
  * @template T - The item type of the array.
  * @template U - The result type returned by the executor.
  */

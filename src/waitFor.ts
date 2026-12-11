@@ -24,12 +24,10 @@ import untilSettledOrTimedOut from './untilSettledOrTimedOut';
  * await waitFor(predicate, timeout, 200);
  * console.timeEnd('waitFor');
  * ```
- * @param {() => boolean} predicate - Function returning a boolean, checked
- *   repeatedly.
- * @param {number} timeout - Max time to wait in ms.
- * @param {number} interval - Polling interval in ms (default = 1000).
- * @returns {Promise<void>} A promise that resolves when predicate is true or
- *   timeout expires.
+ * @param predicate - Function returning a boolean, checked repeatedly.
+ * @param timeout - Max time to wait in ms.
+ * @param interval - Polling interval in ms (default = 1000).
+ * @returns A promise that resolves when predicate is true or timeout expires.
  */
 export default function waitFor(
   predicate: () => boolean,

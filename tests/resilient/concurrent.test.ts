@@ -10,7 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `concurrent` function.
- * @param {typeof concurrent} fn - The concurrent implementation being tested.
+ * @param fn - The concurrent implementation being tested.
  */
 export default function testConcurrent(fn: typeof concurrent) {
   describe('concurrent', () => {

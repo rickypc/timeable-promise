@@ -22,10 +22,9 @@
  * ```ts
  * console.log(toNumber(null));        // 0
  * ```
- * @param {unknown} value - The value to convert.
- * @param {number} defaultValue - The fallback if conversion is invalid
- *   (default = 0).
- * @returns {number} A numeric value.
+ * @param value - The value to convert.
+ * @param defaultValue - The fallback if conversion is invalid (default = 0).
+ * @returns A numeric value.
  */
 export default function toNumber(value: unknown, defaultValue: number = 0): number {
   return 1 / (value as any) ? Number(value) : defaultValue;

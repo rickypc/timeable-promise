@@ -10,7 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `consecutive` function.
- * @param {typeof consecutive} fn - The consecutive implementation being tested.
+ * @param fn - The consecutive implementation being tested.
  */
 export default function testConsecutive(fn: typeof consecutive) {
   describe('consecutive', () => {

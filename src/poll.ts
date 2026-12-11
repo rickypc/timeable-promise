@@ -12,9 +12,8 @@ export type PollHandle = {
 };
 
 /**
- * Provides polling support without congestion when the executor takes longer
- * than the interval. The executor receives a `stopped` function to check
- * if polling has been stopped.
+ * Provides polling support without congestion when the executor takes longer than the interval. The
+ * executor receives a `stopped` function to check if polling has been stopped.
  * @example
  * _Basic polling with stop control:_
  * ```ts
@@ -30,12 +29,10 @@ export type PollHandle = {
  *   timer.stop();
  * }, 1000);
  * ```
- * @param {PollExecutor} executor - Function invoked on each poll.
- *   Receives a `stopped` function.
- * @param {number} interval - Delay interval in milliseconds (default = 1000).
- * @param {boolean} immediately - Whether to run executor immediately at
- *   the beginning (default = false).
- * @returns {PollHandle} An object with a `stop` function to end polling.
+ * @param executor - Function invoked on each poll. Receives a `stopped` function.
+ * @param interval - Delay interval in milliseconds (default = 1000).
+ * @param immediately - Whether to run executor immediately at the beginning (default = false).
+ * @returns An object with a `stop` function to end polling.
  */
 export default function poll(
   executor: PollExecutor,

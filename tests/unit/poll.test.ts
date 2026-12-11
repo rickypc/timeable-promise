@@ -9,7 +9,7 @@ import poll from '#root/src/poll';
 
 /**
  * Registers the unit test suite for the `poll` function.
- * @param {typeof poll} fn - The poll implementation being tested.
+ * @param fn - The poll implementation being tested.
  */
 export default function testPoll(fn: typeof poll) {
   describe('poll', () => {

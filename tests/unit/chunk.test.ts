@@ -9,7 +9,7 @@ import chunk from '#root/src/chunk';
 
 /**
  * Registers the unit test suite for the `chunk` function.
- * @param {typeof chunk} fn - The chunk implementation being tested.
+ * @param fn - The chunk implementation being tested.
  */
 export default function testChunk(fn: typeof chunk) {
   const chunkUndefined = fn as (array?: number[]) => number[] | undefined;

@@ -10,7 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `concurrents` function.
- * @param {typeof concurrents} fn - The concurrents implementation being tested.
+ * @param fn - The concurrents implementation being tested.
  */
 export default function testConcurrents(fn: typeof concurrents) {
   describe('concurrents', () => {

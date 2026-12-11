@@ -10,7 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `parallel` function.
- * @param {typeof parallel} fn - The parallel implementation being tested.
+ * @param fn - The parallel implementation being tested.
  */
 export default function testParallel(fn: typeof parallel) {
   describe('parallel', () => {

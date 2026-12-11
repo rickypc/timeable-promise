@@ -10,7 +10,7 @@ import run from '#root/tests/resilient/runner';
 
 /**
  * Registers the resilient test suite for the `waitFor` function.
- * @param {typeof waitFor} fn - The waitFor implementation being tested.
+ * @param fn - The waitFor implementation being tested.
  */
 export default function testWaitFor(fn: typeof waitFor) {
   describe('waitFor', () => {
